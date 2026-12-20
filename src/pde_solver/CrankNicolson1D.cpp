@@ -126,12 +126,17 @@ void CrankNicolson1D::solveAndSave(const string& filename) {
 
         // 5. Record data to CSV
         // To keep file size small, save data every 10% of the simulation
-        if ((n + 1) % (Nt / 10) == 0 || n == Nt - 1) {
-            for (int i = 0; i < n_inner; ++i) {
-                double x = (i + 1) * dx;
-                outFile << t_next << "," << x << "," << U[i] << "\n";
-            }
-        }
+        // if ((n + 1) % (Nt / 10) == 0 || n == Nt - 1) {
+        //     for (int i = 0; i < n_inner; ++i) {
+        //         double x = (i + 1) * dx;
+        //         outFile << t_next << "," << x << "," << U[i] << "\n";
+        //     }
+        // }
+        for (int i = 0; i < n_inner; ++i) {
+        double x = (i + 1) * dx;
+        outFile << t_next << "," << x << "," << U[i] << "\n";
+}
+
     }
     
     outFile.close();

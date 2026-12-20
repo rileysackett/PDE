@@ -11,7 +11,7 @@ def plot_simulation(csv_file, title):
     times = df['time'].unique()
     
     # 3. Pick 6 evenly spaced time steps to draw
-    indices_to_plot = np.linspace(0, len(times) - 1, 6, dtype=int)
+    indices_to_plot = np.linspace(0, len(times) - 1, 10, dtype=int)
     
     plt.figure(figsize=(10, 6))
     

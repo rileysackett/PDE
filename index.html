@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1D Heat Equation | Laws of Physics</title>
+    
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #1a1a1a;
+            --card-cream: #f3f0e6;
+            --accent-green: #86b460;
+            --accent-blue: #4a90e2;
+            --text-dark: #111111;
+            --text-light: #e0e0e0;
+        }
+
+        body { 
+            font-family: 'Space Mono', monospace; 
+            margin: 0; 
+            padding: 0; 
+            background: var(--bg-dark); 
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        /* Minimalist Top Nav */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 30px 50px;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Layout Container */
+        .container { 
+            display: flex; 
+            flex-direction: column;
+            gap: 150px; 
+            max-width: 1200px;
+            margin: 80px auto;
+            padding: 0 40px;
+        }
+
+        /* Section Styling */
+        .section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 80px;
+            position: relative;
+        }
+
+        .section.reverse {
+            flex-direction: row-reverse;
+        }
+
+        /* Description text next to cards */
+        .description {
+            max-width: 300px;
+            z-index: 2;
+        }
+
+        .description hr {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+            width: 40px;
+            margin-left: 0;
+        }
+
+        .description p {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #a0a0a0;
+        }
+
+        /* The Card Design */
+        .card { 
+            background: var(--card-cream); 
+            color: var(--text-dark);
+            width: 420px; 
+            flex-shrink: 0; 
+            z-index: 2;
+            position: relative;
+            box-shadow: 20px 20px 0px rgba(0,0,0,0.4);
+        }
+
+        .card-top {
+            padding: 40px;
+            background: var(--card-cream);
+        }
+
+        .card-bottom {
+            background: var(--accent-green);
+            padding: 40px;
+            min-height: 150px;
+        }
+
+        .card-bottom.blue { background: var(--accent-blue); }
+
+        .card h2 { 
+            font-family: 'Inter', sans-serif;
+            margin: 0 0 20px 0; 
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        /* Form Inputs */
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-bottom: 5px;
+        }
+
+        .card label { 
+            font-size: 0.8rem; 
+            font-weight: 700; 
+            text-transform: uppercase;
+        }
+
+        .card input { 
+            width: 50%; 
+            padding: 5px; 
+            background: transparent;
+            border: none;
+            text-align: right;
+            font-family: 'Space Mono', monospace; 
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .card input:focus { outline: none; background: rgba(0,0,0,0.05); }
+
+        /* Buttons */
+        .btn-container {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button { 
+            width: 100%; 
+            padding: 15px; 
+            background: var(--text-dark); 
+            color: var(--card-cream); 
+            border: none; 
+            cursor: pointer; 
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem; 
+            font-weight: 800; 
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        button:hover:not(:disabled) { background: #333; }
+        button:disabled { background: #555; cursor: not-allowed; }
+
+        #downloadBtn { display: none; background: #222; }
+
+        /* Plot Container */
+        #plot-card { width: 600px; padding: 0; }
+        #plot { width: 100%; height: 500px; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div>1D HEAT DIFFUSION SIMULATION</div>
+        <div>Riley S</div>
+    </nav>
+    
+    <div class="container">
+        
+        <div class="section">            
+            <div class="card">
+                <div class="card-top">
+                    <h2>1D Heat Equation Solver</h2>
+                    
+                    <div class="input-group"><label>Diffusivity (α)</label><input type="number" id="alpha" value="0.01" step="0.001"></div>
+                    <div class="input-group"><label>Length (L)</label><input type="number" id="L" value="1.0"></div>
+                    <div class="input-group"><label>Time (T)</label><input type="number" id="T" value="2.0"></div>
+                    <div class="input-group"><label>Spatial Steps</label><input type="number" id="Nx" value="50"></div>
+                    <div class="input-group"><label>Time Steps</label><input type="number" id="Nt" value="500"></div>                    
+                    <div class="input-group"><label>Initial f(x)</label><input type="text" id="ic" value="sin(pi*x)"></div>
+                    <div class="input-group"><label>Left Bound</label><input type="text" id="bc_left" value="0"></div>
+                    <div class="input-group"><label>Right Bound</label><input type="text" id="bc_right" value="0"></div>
+
+                    <div style="margin-top: 50px;"></div>
+
+                    <div class="input-group"><label>Lines to Plot</label><input type="number" id="plot_lines" value="6" min="1" max="50"></div>
+
+                </div>
+                
+                <div class="card-bottom">
+                    <button id="solveBtn" disabled>Loading WASM...</button>
+                    <button id="downloadBtn" onclick="downloadCSV()">Export CSV</button>
+                </div>
+            </div>
+
+            <div class="description">
+                <hr>
+                <p>Set the parameters of the simulation to compile the matrix and calculate thermal decay.</p>
+            </div>
+        </div>
+
+        <div class="section reverse">
+            
+            <div class="card" id="plot-card">
+                <div class="card-top" style="padding: 20px;">
+                    <div id="plot"></div>
+                </div>
+                <div class="card-bottom blue" style="min-height: 20px; padding: 20px;"></div>
+            </div>
+
+            <div class="description">
+                <hr>
+                <p>The resulting visual rendering of the Crank-Nicolson numerical solution.<br><br>Early times are rendered in warm colors, decaying into cooler tones as the system approaches equilibrium.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="pde_solver.js"></script>
+    
+    <script>
+        Module.onRuntimeInitialized = function() {
+            let btn = document.getElementById('solveBtn');
+            btn.innerText = "Simulate System";
+            btn.disabled = false;
+            btn.onclick = runSimulation;
+            
+            // Empty plot styled to match the cream card
+            Plotly.newPlot('plot', [], getLayout());
+        };
+
+        function getLayout() {
+            return {
+                title: { text: 'THERMAL DECAY PROFILE', font: { family: 'Inter', size: 18, color: '#111' } },
+                xaxis: { title: 'Position (x)', gridcolor: 'rgba(0,0,0,0.1)', zerolinecolor: 'rgba(0,0,0,0.2)', tickfont: { family: 'Space Mono' } },
+                yaxis: { title: 'Temperature (u)', gridcolor: 'rgba(0,0,0,0.1)', zerolinecolor: 'rgba(0,0,0,0.2)', tickfont: { family: 'Space Mono' } },
+                plot_bgcolor: 'transparent',
+                paper_bgcolor: 'transparent',
+                hovermode: 'closest',
+                margin: { l: 50, r: 30, t: 60, b: 50 }
+            };
+        }
+
+        function runSimulation() {
+            let alpha = parseFloat(document.getElementById('alpha').value);
+            let L = parseFloat(document.getElementById('L').value);
+            let T = parseFloat(document.getElementById('T').value);
+            let Nx = parseInt(document.getElementById('Nx').value);
+            let Nt = parseInt(document.getElementById('Nt').value);
+            let ic = document.getElementById('ic').value;
+            let bc_left = document.getElementById('bc_left').value;
+            let bc_right = document.getElementById('bc_right').value;
+
+            let result = Module.ccall('run_simulation', 'number', 
+                ['number', 'number', 'number', 'number', 'number', 'string', 'string', 'string'], 
+                [alpha, L, T, Nx, Nt, ic, bc_left, bc_right] 
+            );
+
+            if (result === 1) {
+                let csvData = Module.FS.readFile('web_results.csv', { encoding: 'utf8' });
+                plotData(csvData);
+                document.getElementById('downloadBtn').style.display = 'block';
+            } else {
+                alert("Syntax Error in expressions.");
+            }
+        }
+
+        function plotData(csvString) {
+            let lines = csvString.trim().split('\n');
+            let dataPoints = [];
+            
+            for(let i=1; i<lines.length; i++) {
+                let parts = lines[i].split(',');
+                dataPoints.push({ t: parseFloat(parts[0]), x: parseFloat(parts[1]), u: parseFloat(parts[2]) });
+            }
+
+            let uniqueTimes = [...new Set(dataPoints.map(item => item.t))];
+            
+            // 1. Read how many lines the user wants to see
+            let numLines = parseInt(document.getElementById('plot_lines').value) || 6;
+            let timesToPlot = [];
+            
+            // 2. Evenly space the selected lines across the total available time steps
+            if (numLines >= uniqueTimes.length) {
+                timesToPlot = uniqueTimes;
+            } else if (numLines <= 1) {
+                timesToPlot = [uniqueTimes[uniqueTimes.length - 1]]; // Just show the final state
+            } else {
+                for (let i = 0; i < numLines; i++) {
+                    let index = Math.floor(i * (uniqueTimes.length - 1) / (numLines - 1));
+                    timesToPlot.push(uniqueTimes[index]);
+                }
+            }
+
+            let plotTraces = [];
+            
+            // 3. Draw the lines with a dynamically calculated color gradient
+            timesToPlot.forEach((t, index) => {
+                let pointsAtT = dataPoints.filter(p => p.t === t);
+                
+                let factor = numLines > 1 ? index / (numLines - 1) : 1; 
+                let r = Math.round(255 * (1 - factor));
+                let g = 50 * (1 - factor);
+                let b = Math.round(255 * factor);
+                let dynamicColor = `rgb(${r}, ${g}, ${b})`;
+                
+                plotTraces.push({
+                    x: pointsAtT.map(p => p.x),
+                    y: pointsAtT.map(p => p.u),
+                    mode: 'lines',
+                    name: `t=${t.toFixed(2)}s`,
+                    line: { width: 3, shape: 'spline', color: dynamicColor }
+                });
+            });
+
+            Plotly.react('plot', plotTraces, getLayout());
+        }
+
+        function downloadCSV() {
+            let csvData = Module.FS.readFile('web_results.csv', { encoding: 'utf8' });
+            let blob = new Blob([csvData], { type: 'text/csv' });
+            let url = window.URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', 'heat_equation_results.csv');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
