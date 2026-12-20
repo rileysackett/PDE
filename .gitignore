@@ -1,1 +1,7 @@
 PDE_Solver_Project_Spec.md
+/pde_solver
+/src/pde_solver/pde_solver
+*.exe
+test_runner
+*.csv
+*.o
