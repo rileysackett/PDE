@@ -5,3 +5,4 @@ PDE_Solver_Project_Spec.md
 test_runner
 *.csv
 *.o
+*.d

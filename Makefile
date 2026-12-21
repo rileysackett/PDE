@@ -1,16 +1,25 @@
 CXX      = g++
-CXXFLAGS = -std=c++17 -O3
+CXXFLAGS = -std=c++17 -O3 -MMD -MP
 
-# Solver code shared by the command-line program, and the web build
-CORE = src/pde_solver/CrankNicolson1D.cpp src/linalg/ThomasSolver.cpp
+CORE_OBJS = src/pde_solver/CrankNicolson1D.o src/linalg/ThomasSolver.o
+CLI_OBJS  = src/pde_solver/main_cli.o $(CORE_OBJS)
+TEST_OBJS = src/linalg/test_main.o src/linalg/ThomasSolver.o
+
+WEB_SRCS = src/pde_solver/web_main.cpp \
+           src/pde_solver/CrankNicolson1D.cpp \
+           src/linalg/ThomasSolver.cpp
 
 ifeq ($(OS),Windows_NT)
     CXXFLAGS += -Wa,-mbig-obj
-    EXE = .exe
-    CLEAN_CMD = del /Q /F pde_solver.exe test_runner.exe *.csv
+    EXE  = .exe
+    RUN  =
+    EMXX = em++.bat
+    CLEAN_CMD = del /Q /F pde_solver.exe test_runner.exe *.csv src\pde_solver\*.o src\pde_solver\*.d src\linalg\*.o src\linalg\*.d
 else
-    EXE =
-    CLEAN_CMD = rm -f pde_solver test_runner *.csv
+    EXE  =
+    RUN  = ./
+    EMXX = em++
+    CLEAN_CMD = rm -f pde_solver test_runner *.csv src/pde_solver/*.o src/pde_solver/*.d src/linalg/*.o src/linalg/*.d
 endif
 
 CLI_TARGET  = pde_solver$(EXE)
@@ -20,17 +29,22 @@ TEST_TARGET = test_runner$(EXE)
 
 all: $(CLI_TARGET)
 
-$(CLI_TARGET): src/pde_solver/main_cli.cpp $(CORE)
+$(CLI_TARGET): $(CLI_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
 test: $(TEST_TARGET)
-	./$(TEST_TARGET)
+	$(RUN)$(TEST_TARGET)
 
-$(TEST_TARGET): src/linalg/test_main.cpp src/linalg/ThomasSolver.cpp
+$(TEST_TARGET): $(TEST_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-web: src/pde_solver/web_main.cpp $(CORE)
-	emcc -std=c++17 -O3 $^ -o pde_solver.js -sEXPORTED_RUNTIME_METHODS=ccall,FS -sFORCE_FILESYSTEM=1
+web: $(WEB_SRCS)
+	$(EMXX) -std=c++17 -O3 $^ -o pde_solver.js -sEXPORTED_RUNTIME_METHODS=ccall,FS -sFORCE_FILESYSTEM=1
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
 	$(CLEAN_CMD)
+
+-include $(CLI_OBJS:.o=.d) $(TEST_OBJS:.o=.d)

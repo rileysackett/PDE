@@ -34,7 +34,7 @@ CrankNicolson1D::CrankNicolson1D(double alpha_in, double L_in, double T_in, int 
 }
 
 void CrankNicolson1D::solveAndSave(const string& filename) {
-    // The number of interior points we need to solve for
+    // num interior points need to solve for
     int n_inner = Nx - 1; 
     
     // ==========================================
