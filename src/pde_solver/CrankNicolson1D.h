@@ -33,6 +33,7 @@ public:
               
     // Main solver and export function
     void solveAndSave(const std::string& filename);
+    std::vector<double> solve(std::vector<std::vector<double>>* history = nullptr) const;
 };
 
 #endif
