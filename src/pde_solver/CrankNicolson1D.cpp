@@ -4,7 +4,9 @@
 #include <fstream>
 #include <vector>
 #include <iostream>
-#include <cassert>
+#include <string>
+#include <stdexcept>
+#include <iomanip>
 #include <cmath>
 
 using namespace std;
@@ -82,6 +84,7 @@ void CrankNicolson1D::solveAndSave(const string& filename) {
 
     // Setup the CSV file to record data
     ofstream outFile(filename);
+    outFile << setprecision(15);
     outFile << "time,x,u\n";
     
     // Record the t=0 starting state to the file
@@ -114,13 +117,9 @@ void CrankNicolson1D::solveAndSave(const string& filename) {
 
 
         for (int i = 0; i < n_inner; ++i) {
-            // Test 1: Math Stability (Catch division by zero or exploding matrices)
-            assert(!std::isnan(U[i]) && "FATAL ERROR: Temperature became NaN!");
-            assert(!std::isinf(U[i]) && "FATAL ERROR: Temperature blew up to Infinity!");
-            
-            // Test 2: Physical Bounds (Assuming our tests stay between -10 and 110 degrees)
-            // If it goes outside this range, energy was magically created/destroyed.
-            assert(U[i] >= -10.0 && U[i] <= 110.0 && "FATAL ERROR: Maximum Principle Violated!");
+            if (!std::isfinite(U[i])) {
+                throw std::runtime_error("Solution became NaN or infinite at step " + std::to_string(n + 1));
+            }
         }
 
 

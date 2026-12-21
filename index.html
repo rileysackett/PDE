@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1D Heat Equation | Laws of Physics</title>
+    <title>1D Heat Equation</title>
     
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -241,7 +241,6 @@
             btn.disabled = false;
             btn.onclick = runSimulation;
             
-            // Empty plot styled to match the cream card
             Plotly.newPlot('plot', [], getLayout());
         };
 
@@ -292,11 +291,11 @@
 
             let uniqueTimes = [...new Set(dataPoints.map(item => item.t))];
             
-            // 1. Read how many lines the user wants to see
+            // read how many lines user wants to see
             let numLines = parseInt(document.getElementById('plot_lines').value) || 6;
             let timesToPlot = [];
             
-            // 2. Evenly space the selected lines across the total available time steps
+            // evenly space the selected lines across the total available time steps
             if (numLines >= uniqueTimes.length) {
                 timesToPlot = uniqueTimes;
             } else if (numLines <= 1) {
@@ -310,7 +309,7 @@
 
             let plotTraces = [];
             
-            // 3. Draw the lines with a dynamically calculated color gradient
+            // draw the lines with a color gradient
             timesToPlot.forEach((t, index) => {
                 let pointsAtT = dataPoints.filter(p => p.t === t);
                 
