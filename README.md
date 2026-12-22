@@ -17,3 +17,7 @@ To compile the web build
 ```bash
 make web
 ```
+Builds and runs convergence check against an exact solution
+```bash
+make verify
+```
