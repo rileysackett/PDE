@@ -29,10 +29,6 @@ CrankNicolson1D::CrankNicolson1D(double alpha_in, double L_in, double T_in, int 
     // 4. Calculate the stability parameter (r)
     // Formula: r = alpha * (dt / dx^2)
     r = alpha * dt / (dx * dx);
-
-    // Print confirmation
-    cout << "Solver initialized." << endl;
-    cout << "dx: " << dx << " | dt: " << dt << " | r: " << r << endl;
 }
 
 std::vector<double> CrankNicolson1D::solve(std::vector<std::vector<double>>* history) const {
